@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090c">
 <title>MANU TOP — Plataforma oficial de jogos</title>
+<meta name="claude:search" content="Site de jogos Android MANU TOP: cartões de jogos com capa, versão, tamanho do APK e botão de download, além de uma linha do tempo de novidades e atualizações. Tema escuro com detalhes em vermelho, no estilo de uma loja de jogos. Também conhecido como site de download de APK.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l15 9v18l-15 9-15-9V11z' fill='%23e11d2e'/%3E%3Cpath d='M16 13l12 7-12 7z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--bg:#09090c;--panel:#13131a;--panel2:#1a1a23;--line:#272733;--red:#e11d2e;--red2:#ff4757;--text:#f4f4f6;--mut:#9a9aa8;--r:18px;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -94,6 +96,29 @@ footer .logo{justify-content:center;margin-bottom:10px}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
 @media(max-width:640px){nav a{padding:10px 9px;font-size:13px}.logo{font-size:19px}.hero{padding-top:48px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* ===== Capricho visual ===== */
+h1 span{background:linear-gradient(90deg,#ff4757,#e11d2e,#ff9aa2,#e11d2e,#ff4757);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px rgba(225,29,46,.55));animation:grad 5s linear infinite}
+@keyframes grad{to{background-position:200% center}}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 120px,rgba(225,29,46,.08) 120px 122px);background-size:244px 100%;animation:drift 14s linear infinite}
+@keyframes drift{to{background-position:244px 0}}
+.hero .wrap{z-index:1}
+.stats strong{font-size:34px;background:linear-gradient(#fff,#ffb3ba);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.red{position:relative;overflow:hidden;animation:glowbtn 2.8s ease-in-out infinite}
+.btn.red::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:shine 3.4s infinite}
+@keyframes shine{to{left:140%}}
+@keyframes glowbtn{50%{box-shadow:0 10px 40px -4px rgba(255,71,87,.95)}}
+nav a{position:relative}
+nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:var(--red);transform:scaleX(0);transition:transform .25s}
+nav a:hover::after{transform:scaleX(1)}
+.logo:hover svg{transform:rotate(-8deg) scale(1.08)}.logo svg{transition:transform .3s}
+.card{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(160deg,rgba(255,71,87,.55),var(--line) 42%) border-box;border:1px solid transparent}
+.card.rv.in,.feat.rv.in{transition:opacity .7s,transform .35s,border-color .3s,box-shadow .3s}
+.grid>.rv:nth-child(2n){transition-delay:.12s}
+.feat{transition:.3s}.feat:hover{transform:translateY(-4px);border-color:rgba(225,29,46,.5);box-shadow:0 16px 40px -22px rgba(225,29,46,.6)}
+.feat span{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:rgba(225,29,46,.12);border:1px solid rgba(225,29,46,.3)}
+section:nth-of-type(even){background:linear-gradient(transparent,rgba(225,29,46,.04),transparent)}
+footer{position:relative}
+footer::before{content:"";position:absolute;top:-1px;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
 </style>
 </head>
 <body>
@@ -149,6 +174,7 @@ const COVER_OFFROAD="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMC
 /* ============ CONFIGURAÇÃO: edite só aqui para adicionar jogos ============
    cover: link/caminho da imagem da capa (ex.: "capas/racer2.jpg"). Vazio = capa automática.
    apkUrl: link do APK. Vazio = botão fica como "Em breve".
+   size: opcional. O site lê o tamanho do APK sozinho; o valor daqui só aparece se a leitura falhar.
    changelog: lista de atualizações (a mais nova primeiro). */
 const GAMES = [
  {
@@ -185,17 +211,28 @@ const art=(g)=>{const h=g.hue??355,ini=esc(g.name.split(" ").map(w=>w[0]).join("
 function card(g){
  const cover=art(g)+(g.cover?`<img src="${esc(g.cover)}" alt="Capa de ${esc(g.name)}" loading="lazy" onerror="this.remove()">`:"");
  const latest=isNew(g.updated);
- const dl=g.apkUrl?`<a class="btn red" href="${esc(g.apkUrl)}" download target="_blank" rel="noopener">⬇ Baixar APK${g.size?` · ${esc(g.size)}`:""}</a>`:`<span class="btn off" role="button" aria-disabled="true">⏳ Download em breve</span>`;
- return `<article class="card rv"><div class="cover"><span class="ver${latest?" new":""}">${latest?"NOVO · ":""}v${esc(g.version)}</span>${cover}</div>
+ const dl=g.apkUrl?`<a class="btn red" href="${esc(g.apkUrl)}" download target="_blank" rel="noopener">⬇ Baixar APK<span class="szb">${g.size?` · ${esc(g.size)}`:""}</span></a>`:`<span class="btn off" role="button" aria-disabled="true">⏳ Download em breve</span>`;
+ return `<article class="card rv" data-apk="${esc(g.apkUrl||"")}"><div class="cover"><span class="ver${latest?" new":""}">${latest?"NOVO · ":""}v${esc(g.version)}</span>${cover}</div>
  <div class="body"><h3>${esc(g.name)}</h3>${g.tagline?`<div class="tag">${esc(g.tagline)}</div>`:""}<p>${esc(g.description)}</p>
- <div class="meta"><div><small>Versão</small><b>${esc(g.version)}</b></div><div><small>Tamanho</small><b>${esc(g.size||"A definir")}</b></div><div><small>Atualizado</small><b>${fmt(g.updated)}</b></div></div>
+ <div class="meta"><div><small>Versão</small><b>${esc(g.version)}</b></div><div><small>Tamanho</small><b class="sz">${esc(g.size||"A definir")}</b></div><div><small>Atualizado</small><b>${fmt(g.updated)}</b></div></div>
  ${g.extra&&g.extra.length?`<details><summary>Informações adicionais</summary><ul>${g.extra.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></details>`:""}
  ${dl}</div></article>`}
 function renderGames(f=""){
  const list=GAMES.filter(g=>g.name.toLowerCase().includes(f.toLowerCase()));
  $("#grid").innerHTML=list.length?list.map(card).join(""):
  `<div class="empty rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg><h3>${GAMES.length?"Nenhum jogo encontrado":"Ainda não há jogos disponíveis"}</h3><p>${GAMES.length?"Tente buscar outro nome.":"Novos jogos chegam em breve. Volte logo!"}</p></div>`;
- reveal()}
+ reveal();autoSizes()}
+const SIZES={};
+const fmtSize=n=>n>=1048576?(n/1048576).toFixed(2).replace(".",",")+" MB":(n/1024).toFixed(2).replace(".",",")+" KB";
+/* Le o tamanho do APK sozinho (so funciona com o APK no mesmo site/repositorio) */
+async function autoSizes(){
+ for(const c of document.querySelectorAll("article.card[data-apk]")){
+  const u=c.dataset.apk;if(!u)continue;
+  try{
+   if(!SIZES[u]){const r=await fetch(u,{method:"HEAD",cache:"no-store"});const n=+r.headers.get("content-length");if(!r.ok||!(n>0))continue;SIZES[u]=fmtSize(n)}
+   c.querySelector(".sz").textContent=SIZES[u];const b=c.querySelector(".szb");if(b)b.textContent=" · "+SIZES[u];
+  }catch(e){}
+ }}
 function renderUps(){
  const ups=GAMES.flatMap(g=>(g.changelog||[]).map(c=>({...c,game:g.name}))).sort((a,b)=>b.date.localeCompare(a.date));
  $("#sUps").textContent=ups.length;
