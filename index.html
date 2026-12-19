@@ -119,6 +119,27 @@ nav a:hover::after{transform:scaleX(1)}
 section:nth-of-type(even){background:linear-gradient(transparent,rgba(225,29,46,.04),transparent)}
 footer{position:relative}
 footer::before{content:"";position:absolute;top:-1px;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+/* ===== Capricho visual 2 ===== */
+.ember{position:absolute;bottom:-12px;border-radius:50%;background:var(--red2);box-shadow:0 0 12px 3px rgba(255,71,87,.7);opacity:0;pointer-events:none;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-520px) translateX(var(--dx,0)) scale(1);opacity:0}}
+.strip{overflow:hidden;border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(225,29,46,.16),rgba(225,29,46,.04),rgba(225,29,46,.16));padding:14px 0;white-space:nowrap}
+.strip div{display:inline-block;animation:marq 40s linear infinite;font-weight:900;font-style:italic;letter-spacing:.2em;font-size:14px;color:#ff8791}
+.strip span{margin:0 22px}.strip i{color:var(--red);font-style:normal}
+@keyframes marq{to{transform:translateX(-50%)}}
+.spot{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;max-width:640px;margin:44px auto 0;padding:16px;text-align:left;background:rgba(19,19,26,.78);backdrop-filter:blur(10px);border:1px solid rgba(225,29,46,.45);border-radius:var(--r);box-shadow:0 20px 60px -30px rgba(225,29,46,.8)}
+.spot .sc{aspect-ratio:1/1;border-radius:14px;overflow:hidden;position:relative}
+.spot .sc img,.spot .sc svg{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.spot small{color:#ff8791;font-weight:800;letter-spacing:.14em;font-size:11px}
+.spot h3{margin:2px 0 4px;font-size:22px;font-style:italic;font-weight:900}
+.spot p{margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.4}
+.spot .btn{min-height:46px;font-size:15px}
+@media(max-width:520px){.spot{grid-template-columns:96px 1fr;padding:12px;gap:12px}.spot h3{font-size:18px}.spot p{display:none}}
+.notify{max-width:560px;margin:0 auto;padding:26px;text-align:center;background:var(--panel);border:1px solid rgba(225,29,46,.4);border-radius:var(--r);box-shadow:0 20px 60px -34px rgba(225,29,46,.7)}
+.notify h3{margin:0 0 6px;font-size:22px}.notify p{margin:0 0 16px;color:var(--mut)}
+.notify input{width:100%;height:50px;margin-bottom:10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:#fff;font-size:16px;font-family:inherit}
+.notify input:focus{outline:2px solid var(--red);border-color:transparent}
+.nb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.nb .btn{flex:1;min-width:140px}
+.nm{min-height:22px;margin-top:12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -134,9 +155,11 @@ footer::before{content:"";position:absolute;top:-1px;left:15%;right:15%;height:1
  <span class="pill"><i></i> Plataforma oficial</span>
  <h1>MANU <span>TOP</span></h1>
  <p>Jogos criados com paixão, prontos para baixar no seu celular. Acompanhe cada atualização e fique sempre com a versão mais recente.</p>
- <div class="btns"><a class="btn red" href="#jogos">▶ Ver jogos</a><a class="btn" href="#novidades">Novidades</a></div>
+ <div class="btns"><a class="btn red" href="#jogos">▶ Ver jogos</a><a class="btn" href="#novidades">Novidades</a><a class="btn" href="#avisos">🔔 Receber avisos</a></div>
  <div class="stats"><div><strong id="sGames">0</strong><small>Jogos</small></div><div><strong id="sUps">0</strong><small>Atualizações</small></div><div><strong>APK</strong><small>Download direto</small></div></div>
+ <div id="spot"></div>
 </div></div>
+<div class="strip" aria-hidden="true"><div id="stripIn"></div></div>
 
 <section id="jogos"><div class="wrap">
  <div class="head rv"><div><h2>Jogos</h2><p>Escolha, baixe e jogue.</p></div>
@@ -147,6 +170,11 @@ footer::before{content:"";position:absolute;top:-1px;left:15%;right:15%;height:1
 <section id="novidades"><div class="wrap">
  <div class="head rv"><div><h2>Novidades e atualizações</h2><p>Tudo o que mudou em cada versão.</p></div></div>
  <div class="tl" id="tl"></div>
+</div></section>
+
+<section id="avisos"><div class="wrap">
+ <div class="head rv"><div><h2>Avisos</h2><p>Seja avisado quando sair jogo ou novidade.</p></div></div>
+ <div class="notify rv" id="notify"></div>
 </div></section>
 
 <section id="sobre"><div class="wrap">
@@ -176,6 +204,9 @@ const COVER_OFFROAD="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMC
    apkUrl: link do APK. Vazio = botão fica como "Em breve".
    size: opcional. O site lê o tamanho do APK sozinho; o valor daqui só aparece se a leitura falhar.
    changelog: lista de atualizações (a mais nova primeiro). */
+/* AVISOS (login + notificação). Enquanto config for null, o site mostra "Avisos em breve".
+   Depois de criar o projeto no Firebase, cole aqui o firebaseConfig e a chave vapidKey. */
+const AVISOS = { config:null, vapidKey:"" };
 const GAMES = [
  {
   name:"MANU TOP CAR", tagline:"Corrida com carros reais",
@@ -241,6 +272,39 @@ function renderUps(){
 let io;function reveal(){io=io||new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll(".rv:not(.in)").forEach(e=>io.observe(e))}
 $("#sGames").textContent=GAMES.length;$("#yr").textContent=new Date().getFullYear();
 $("#q").addEventListener("input",e=>renderGames(e.target.value));
+/* Destaque: jogo mais recente */
+(function(){
+ const g=[...GAMES].sort((a,b)=>b.updated.localeCompare(a.updated))[0];if(!g)return;
+ const im=g.cover?`<img src="${esc(g.cover)}" alt="" onerror="this.remove()">`:"";
+ $("#spot").innerHTML=`<div class="spot"><div class="sc">${art(g)}${im}</div><div><small>JOGO EM DESTAQUE</small><h3>${esc(g.name)}</h3><p>${esc(g.tagline||"")}</p><a class="btn red" href="#jogos">Ver jogo</a></div></div>`})();
+/* Faixa animada e brasas do topo */
+const H='<span>MANU <i>TOP</i></span><span><i>◆</i></span><span>JOGOS ORIGINAIS</span><span><i>◆</i></span><span>DOWNLOAD DIRETO</span><span><i>◆</i></span><span>SEMPRE ATUALIZADO</span><span><i>◆</i></span>';
+$("#stripIn").innerHTML=H.repeat(5)+H.repeat(5);
+const hero=document.querySelector(".hero");
+for(let i=0;i<18;i++){const e=document.createElement("span");e.className="ember";const s=3+Math.random()*4;e.style.cssText=`left:${Math.random()*100}%;--dx:${Math.round(Math.random()*120-60)}px;animation-duration:${6+Math.random()*7}s;animation-delay:${-Math.random()*10}s;width:${s}px;height:${s}px`;hero.appendChild(e)}
+/* Avisos: login e notificação */
+(function(){
+ const box=$("#notify");
+ if(!AVISOS.config){box.innerHTML=`<h3>🔔 Avisos em breve</h3><p>Em breve você poderá criar uma conta e receber notificação no celular quando sair jogo ou novidade.</p>`;return}
+ const load=s=>new Promise((ok,er)=>{const t=document.createElement("script");t.src=s;t.onload=ok;t.onerror=er;document.head.appendChild(t)});
+ const B="https://cdn.jsdelivr.net/npm/firebase@10.12.2/";
+ load(B+"firebase-app-compat.js").then(()=>Promise.all(["auth","firestore","messaging"].map(n=>load(B+"firebase-"+n+"-compat.js")))).then(start).catch(()=>{box.innerHTML="<p>Não foi possível carregar os avisos agora.</p>"});
+ function start(){
+  firebase.initializeApp(AVISOS.config);const auth=firebase.auth();
+  const say=(t,ok)=>{const m=$("#nmsg");if(m){m.textContent=t;m.style.color=ok?"#6ee7a0":"#ff8791"}};
+  function form(){box.innerHTML=`<h3>🔔 Receba os avisos</h3><p>Entre ou crie sua conta para ser avisado de novos jogos e notícias.</p><input id="ne" type="email" placeholder="Seu e-mail" autocomplete="email"><input id="np" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password"><div class="nb"><button class="btn red" id="nin">Entrar</button><button class="btn" id="nup">Criar conta</button></div><div id="nmsg" class="nm"></div>`;
+   const go=async f=>{try{await auth[f]($("#ne").value.trim(),$("#np").value)}catch(e){say("Não deu certo. Confira o e-mail e a senha.")}};
+   $("#nin").onclick=()=>go("signInWithEmailAndPassword");$("#nup").onclick=()=>go("createUserWithEmailAndPassword")}
+  function logged(u){box.innerHTML=`<h3>✅ Você está conectado</h3><p>${esc(u.email)}</p><div class="nb"><button class="btn red" id="npush">🔔 Ativar notificações</button><button class="btn" id="nout">Sair</button></div><div id="nmsg" class="nm"></div>`;
+   $("#nout").onclick=()=>auth.signOut();
+   $("#npush").onclick=async()=>{try{
+    if(await Notification.requestPermission()!=="granted")return say("As notificações estão bloqueadas no navegador.");
+    const reg=await navigator.serviceWorker.register("firebase-messaging-sw.js");
+    const tok=await firebase.messaging().getToken({vapidKey:AVISOS.vapidKey,serviceWorkerRegistration:reg});
+    await firebase.firestore().collection("avisos").doc(u.uid).set({email:u.email,token:tok,quando:Date.now()});
+    say("Pronto! Você vai receber os avisos.",1)}catch(e){say("Não foi possível ativar agora.")}}}
+  auth.onAuthStateChanged(u=>u?logged(u):form())}
+})();
 renderGames();renderUps();reveal();
 </script>
 </body>
