@@ -141,6 +141,8 @@ footer::before{content:"";position:absolute;top:-1px;left:15%;right:15%;height:1
 .nb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.nb .btn{flex:1;min-width:140px}
 .nm{min-height:22px;margin-top:12px;font-size:14px}
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CR9C4S3HTE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-CR9C4S3HTE");</script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -249,7 +251,7 @@ const art=(g)=>{const h=g.hue??355,ini=esc(g.name.split(" ").map(w=>w[0]).join("
 function card(g){
  const cover=art(g)+(g.cover?`<img src="${esc(g.cover)}" alt="Capa de ${esc(g.name)}" loading="lazy" onerror="this.remove()">`:"");
  const latest=isNew(g.updated);
- const dl=g.apkUrl?`<a class="btn red" href="${esc(g.apkUrl)}" download target="_blank" rel="noopener">⬇ Baixar APK<span class="szb">${g.size?` · ${esc(g.size)}`:""}</span></a>`:`<span class="btn off" role="button" aria-disabled="true">⏳ Download em breve</span>`;
+ const dl=g.apkUrl?`<a class="btn red" data-dl="${esc(g.name)}" href="${esc(g.apkUrl)}" download target="_blank" rel="noopener">⬇ Baixar APK<span class="szb">${g.size?` · ${esc(g.size)}`:""}</span></a>`:`<span class="btn off" role="button" aria-disabled="true">⏳ Download em breve</span>`;
  return `<article class="card rv" data-apk="${esc(g.apkUrl||"")}"><div class="cover"><span class="ver${latest?" new":""}">${latest?"NOVO · ":""}v${esc(g.version)}</span>${cover}</div>
  <div class="body"><h3>${esc(g.name)}</h3>${g.tagline?`<div class="tag">${esc(g.tagline)}</div>`:""}<p>${esc(g.description)}</p>
  <div class="meta"><div><small>Versão</small><b>${esc(g.version)}</b></div><div><small>Tamanho</small><b class="sz">${esc(g.size||"A definir")}</b></div><div><small>Atualizado</small><b>${fmt(g.updated)}</b></div></div>
@@ -312,6 +314,8 @@ for(let i=0;i<18;i++){const e=document.createElement("span");e.className="ember"
     say("Pronto! Você vai receber os avisos.",1)}catch(e){say("Não foi possível ativar agora.")}}}
   auth.onAuthStateChanged(u=>u?logged(u):form())}
 })();
+/* Conta os cliques no botão de download (aparece no Google Analytics como download_apk) */
+document.addEventListener("click",e=>{const a=e.target.closest("[data-dl]");if(a&&window.gtag)gtag("event","download_apk",{game:a.dataset.dl})});
 renderGames();renderUps();reveal();
 </script>
 </body>
